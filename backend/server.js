@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
+import Vehicle from "./models/vehicle.js";
 
 dotenv.config();
 
@@ -13,9 +14,64 @@ app.get("/", (req, res) => {
   res.send("Server is ready!");
 });
 
+app.get("/api/vehicles", async (req, res) => {
+  try {
+    const vehicles = await Vehicle.find({});
+    res.status(200).json(vehicles);
+  } catch (error) {
+    console.error("Error fetching vehicles:", error.message);
 
-app.post("/", (req, res) => {
-  
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
+});
+
+// Create a new vehicle listing
+app.post("/api/vehicles", async (req, res) => {
+  try {
+    const vehicleData = req.body;
+
+    // Auto-generate a unique slug from the title if not provided
+    if (!vehicleData.slug && vehicleData.title) {
+      const baseSlug = vehicleData.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+      vehicleData.slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
+    }
+
+    const newVehicle = new Vehicle(vehicleData);
+    const savedVehicle = await newVehicle.save();
+
+    res.status(201).json({
+      success: true,
+      data: savedVehicle,
+    });
+  } catch (error) {
+    // Handle duplicate slug or stockNumber
+    if (error.code === 11000) {
+      return res.status(400).json({
+        success: false,
+        message: "A vehicle with this slug or stock number already exists.",
+      });
+    }
+
+    // Handle Mongoose validation errors (missing required fields, invalid enum)
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    console.error("Error creating vehicle:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
 });
 
 connectDB().then(() => {

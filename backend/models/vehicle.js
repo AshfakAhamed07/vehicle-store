@@ -69,8 +69,16 @@ const vehicleSchema = new mongoose.Schema(
       trim: true,
     },
     images: {
-      type: [String], // First image acts as the main thumbnail
-      required: true,
+      type: [
+        {
+          type: String,
+          trim: true,
+        },
+      ],
+      validate: {
+        validator: (images) => images.length > 0,
+        message: "At least one vehicle image is required.",
+      },
     },
     features: {
       type: [String], // e.g., ["Apple CarPlay", "Reverse Camera", "Alloy Wheels"]
@@ -92,7 +100,7 @@ const vehicleSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Speeds up filtering by make, status, and price on your inventory page
