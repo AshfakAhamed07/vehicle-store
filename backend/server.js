@@ -10,6 +10,7 @@ const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
 
+// Getting all the vehicles
 app.get("/", (req, res) => {
   res.send("Server is ready!");
 });
@@ -27,6 +28,32 @@ app.get("/api/vehicles", async (req, res) => {
     });
   }
 });
+
+
+// Getting a vehicle using the Id
+app.get("/api/vehicles/:id", async (req, res) => {
+  try {
+    const vehicle = await Vehicle.findById(req.params.id);
+
+    if (vehicle) {
+      res.status(200).json(vehicle);
+    } else {
+      res.status(404).json({ success: false, message: "Vehicle not found" });
+    }
+  } catch (error) {
+    console.error("Error fetching the vehicle:", error.message);
+
+    if (error.name === "CastError") {
+      return res.status(400).json({ success: false, message: "Invalid vehicle ID format" });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
+});
+
 
 // Create a new vehicle listing
 app.post("/api/vehicles", async (req, res) => {
