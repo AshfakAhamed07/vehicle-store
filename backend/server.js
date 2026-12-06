@@ -150,6 +150,42 @@ app.put("/api/vehicles/:id", async (req, res) => {
   }
 });
 
+// Deleting a vehicle using the ID
+app.delete("/api/vehicles/:id", async (req, res) => {
+  try {
+    const deletedVehicle = await Vehicle.findByIdAndDelete(req.params.id);
+
+    if (!deletedVehicle) {
+      return res.status(404).json({
+        success: false,
+        message: "Vehicle not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Vehicle deleted successfully",
+      data: deletedVehicle,
+    });
+  } catch (error) {
+    console.error("Error deleting the vehicle:", error.message);
+
+    // Handle invalid MongoDB ObjectId format
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid vehicle ID format",
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
+});
+
+
 connectDB().then(() => {
   app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
