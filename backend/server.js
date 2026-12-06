@@ -29,7 +29,6 @@ app.get("/api/vehicles", async (req, res) => {
   }
 });
 
-
 // Getting a vehicle using the Id
 app.get("/api/vehicles/:id", async (req, res) => {
   try {
@@ -44,7 +43,9 @@ app.get("/api/vehicles/:id", async (req, res) => {
     console.error("Error fetching the vehicle:", error.message);
 
     if (error.name === "CastError") {
-      return res.status(400).json({ success: false, message: "Invalid vehicle ID format" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid vehicle ID format" });
     }
 
     res.status(500).json({
@@ -53,7 +54,6 @@ app.get("/api/vehicles/:id", async (req, res) => {
     });
   }
 });
-
 
 // Create a new vehicle listing
 app.post("/api/vehicles", async (req, res) => {
@@ -94,6 +94,55 @@ app.post("/api/vehicles", async (req, res) => {
     }
 
     console.error("Error creating vehicle:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
+});
+
+// Updating a vehicle using the ID
+app.put("/api/vehicles/:id", async (req, res) => {
+  try {
+    const updatedVehicle = await Vehicle.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      {
+        new: true, // Return the updated document instead of the old one
+        runValidators: true, // Enforce your Mongoose schema validation rules on update
+      },
+    );
+
+    if (!updatedVehicle) {
+      return res.status(404).json({
+        success: false,
+        message: "Vehicle not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: updatedVehicle,
+    });
+  } catch (error) {
+    console.error("Error updating the vehicle:", error.message);
+
+    // Handle invalid MongoDB ObjectId format
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid vehicle ID format",
+      });
+    }
+
+    // Handle Mongoose schema validation errors (e.g., missing required fields or wrong types)
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
     res.status(500).json({
       success: false,
       message: "Server Error",
