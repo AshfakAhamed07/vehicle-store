@@ -2,8 +2,26 @@ import Vehicle from "../models/vehicle.js";
 
 // Getting all the vehicles
 const getVehicles = async (req, res) => {
+  const filter = {};
+
+  if(req.query.make){
+   filter.make = req.query.make
+  }
+
+  if(req.query.fuelType){
+   filter.fuelType = req.query.fuelType
+  }
+
+  if(req.query.transmission){
+   filter.transmission = req.query.transmission
+  }
+
+ if (req.query.bodyType) {
+  filter.bodyType = req.query.bodyType;
+}
+
   try {
-    const vehicles = await Vehicle.find({});
+    const vehicles = await Vehicle.find(filter);
 
     res.status(200).json(vehicles);
   } catch (error) {
