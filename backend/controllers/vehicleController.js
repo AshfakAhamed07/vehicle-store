@@ -2,23 +2,50 @@ import Vehicle from "../models/vehicle.js";
 
 // Getting all the vehicles
 const getVehicles = async (req, res) => {
+  // Filter by features
   const filter = {};
 
-  if(req.query.make){
-   filter.make = req.query.make
+  if (req.query.make) {
+    filter.make = req.query.make;
   }
 
-  if(req.query.fuelType){
-   filter.fuelType = req.query.fuelType
+  if (req.query.fuelType) {
+    filter.fuelType = req.query.fuelType;
   }
 
-  if(req.query.transmission){
-   filter.transmission = req.query.transmission
+  if (req.query.transmission) {
+    filter.transmission = req.query.transmission;
   }
 
- if (req.query.bodyType) {
-  filter.bodyType = req.query.bodyType;
-}
+  if (req.query.bodyType) {
+    filter.bodyType = req.query.bodyType;
+  }
+
+  // Filter minimum and maximum price
+  if (req.query.minPrice || req.query.maxPrice) {
+    filter.price = {};
+
+    if (req.query.minPrice) {
+      filter.price.$gte = Number(req.query.minPrice);
+    }
+
+    if (req.query.maxPrice) {
+      filter.price.$lte = Number(req.query.maxPrice);
+    }
+  }
+
+  // Filter year range
+  if (req.query.minYear || req.query.maxYear) {
+    filter.year = {};
+
+    if (req.query.minYear) {
+      filter.year.$gte = Number(req.query.minYear);
+    }
+
+    if (req.query.maxYear) {
+      filter.year.$lte = Number(req.query.maxYear);
+    }
+  }
 
   try {
     const vehicles = await Vehicle.find(filter);
