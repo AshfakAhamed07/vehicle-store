@@ -47,8 +47,17 @@ const getVehicles = async (req, res) => {
     }
   }
 
+  // filterVehicle sorting
+  const sortOptions = {};
+
+  if (req.query.sort) {
+    const sortOrder = req.query.order === "desc" ? -1 : 1;
+
+    sortOptions[req.query.sort] = sortOrder;
+  }
+
   try {
-    const vehicles = await Vehicle.find(filter);
+    const vehicles = await Vehicle.find(filter).sort(sortOptions);
 
     res.status(200).json(vehicles);
   } catch (error) {
